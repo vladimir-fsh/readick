@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bobby</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <h1 class="title">Bobby</h1>
+
+    <div id="not-configured" class="section hidden">
+      <p>Please complete onboarding first</p>
+      <button id="btn-onboarding" class="btn btn-primary">Setup Bobby</button>
+    </div>
+
+    <div id="site-control" class="section hidden">
+      <p id="current-site"></p>
+      <button id="btn-toggle-site" class="btn"></button>
+    </div>
+
+    <div id="stats" class="section hidden">
+      <div class="stat">
+        <span class="stat-value" id="words-learning">0</span>
+        <span class="stat-label">Learning</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" id="words-learned">0</span>
+        <span class="stat-label">Learned</span>
+      </div>
+    </div>
+
+    <button id="btn-settings" class="btn btn-link">Settings</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

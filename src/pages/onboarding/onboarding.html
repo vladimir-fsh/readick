@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bobby - Setup</title>
+  <link rel="stylesheet" href="onboarding.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Welcome to Bobby</h1>
+    <p class="subtitle">Let's set up your language learning preferences</p>
+
+    <form id="onboarding-form">
+      <div class="form-group">
+        <label for="target-language">I want to learn</label>
+        <select id="target-language" required>
+          <option value="">Select language...</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="native-language">My native language</label>
+        <select id="native-language" required>
+          <option value="">Select language...</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="api-key">ChatGPT API Key</label>
+        <input type="password" id="api-key" placeholder="sk-..." required>
+        <small>Used for translations. Your key is stored locally.</small>
+      </div>
+
+      <button type="submit" class="btn btn-block btn-primary">Start Learning</button>
+    </form>
+  </div>
+
+  <script type="module" src="onboarding.js"></script>
+</body>
+</html>

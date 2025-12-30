@@ -1,0 +1,70 @@
+@import '../../styles/common.css';
+
+/* Settings-specific styles */
+body {
+  background: var(--color-bg-secondary);
+  min-height: 100vh;
+  padding: var(--spacing-3xl) var(--spacing-xl);
+}
+
+.container {
+  background: var(--color-bg);
+  padding: var(--spacing-2xl);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+  margin-bottom: var(--spacing-xl);
+}
+
+h2 {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  margin-bottom: var(--spacing-lg);
+}
+
+.sites-list {
+  list-style: none;
+}
+
+.sites-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-md);
+  background: var(--color-bg-tertiary);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-sm);
+  font-size: var(--font-size-base);
+}
+
+.sites-list .empty-state {
+  color: var(--color-text-muted);
+  font-style: italic;
+  justify-content: center;
+}
+
+.sites-list .btn-remove {
+  background: none;
+  border: none;
+  color: var(--color-danger);
+  cursor: pointer;
+  font-size: var(--font-size-xs);
+  padding: var(--spacing-xs) var(--spacing-sm);
+}
+
+.sites-list .btn-remove:hover {
+  text-decoration: underline;
+}
+
+.actions {
+  margin-top: var(--spacing-xl);
+}

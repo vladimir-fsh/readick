@@ -13,6 +13,7 @@ import { TARGET_LANGUAGES, NATIVE_LANGUAGES } from '../../constants/languages.js
     targetLanguage: document.getElementById('target-language'),
     nativeLanguage: document.getElementById('native-language'),
     apiKey: document.getElementById('api-key'),
+    showLearningButton: document.getElementById('show-learning-button'),
     sitesList: document.getElementById('sites-list')
   };
 
@@ -43,6 +44,9 @@ import { TARGET_LANGUAGES, NATIVE_LANGUAGES } from '../../constants/languages.js
     if (config.nativeLanguage) {
       elements.nativeLanguage.value = config.nativeLanguage;
     }
+
+    // Default to true if not set
+    elements.showLearningButton.checked = config.showLearningButton !== false;
 
     renderSitesList(allowedSites);
   }
@@ -100,6 +104,7 @@ import { TARGET_LANGUAGES, NATIVE_LANGUAGES } from '../../constants/languages.js
       ...currentConfig,
       targetLanguage: elements.targetLanguage.value,
       nativeLanguage: elements.nativeLanguage.value,
+      showLearningButton: elements.showLearningButton.checked,
       updatedAt: Date.now()
     };
 

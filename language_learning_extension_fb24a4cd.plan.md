@@ -32,7 +32,7 @@ todos:
       - storage-module
   - id: word-clicker
     content: Implement word clicking/highlighting in detected content areas
-    status: pending
+    status: completed
     dependencies:
       - detector-module
   - id: translation-module

@@ -15,6 +15,11 @@
     return allowedSites.includes(hostname);
   }
 
+  async function getConfig() {
+    const result = await chrome.storage.local.get('config');
+    return result.config || {};
+  }
+
   async function init() {
     const allowed = await isSiteAllowed();
 
@@ -25,9 +30,12 @@
 
     console.log('[Bobby] Site allowed, initializing...');
 
+    const config = await getConfig();
+
     // Dynamic import modules
     const { detector } = await import(chrome.runtime.getURL('src/modules/detector/index.js'));
-    const { wordClicker, injectStyles } = await import(chrome.runtime.getURL('src/modules/word-clicker/index.js'));
+    const { wordClicker, injectStyles: injectClickerStyles } = await import(chrome.runtime.getURL('src/modules/word-clicker/index.js'));
+    const { learningButton, injectStyles: injectButtonStyles } = await import(chrome.runtime.getURL('src/modules/learning-button/index.js'));
 
     // Load site-specific selector if configured
     const result = await chrome.storage.local.get('siteSelectors');
@@ -40,22 +48,76 @@
     const areas = detector.getContentAreas();
     console.log(`[Bobby] Found ${areas.length} content areas`);
 
+    // Expose for other modules
+    window.__bobby = { detector, wordClicker, learningButton };
+
     if (areas.length === 0) {
-      console.log('[Bobby] No content areas found, waiting for learning button');
-      // Expose for other modules
-      window.__bobby = { detector, wordClicker };
+      console.log('[Bobby] No content areas found');
       return;
     }
 
-    // Inject styles and enable word clicking
-    injectStyles();
-    wordClicker.enable(areas);
+    // Inject styles
+    injectClickerStyles();
 
-    // Handle word clicks
+    // Show learning button if enabled (default: true)
+    if (config.showLearningButton !== false) {
+      injectButtonStyles();
+
+      // Get word count for areas
+      const getWordCount = async (area) => {
+        const text = detector.getText(area);
+        const response = await chrome.runtime.sendMessage({
+          action: 'words:findInText',
+          payload: { text }
+        });
+        const found = response.success ? response.data : [];
+        return { total: found.length, learning: found.length };
+      };
+
+      learningButton.attach(areas, getWordCount);
+
+      // When learning starts
+      learningButton.onStart((area) => {
+        console.log('[Bobby] Learning started');
+        wordClicker.enable([area]);
+      });
+
+      // When learning finishes
+      learningButton.onFinish(async (area) => {
+        console.log('[Bobby] Learning finished');
+        const clickedWords = wordClicker.getClickedWords();
+        console.log('[Bobby] Clicked words:', Array.from(clickedWords));
+
+        // Process session via background
+        const text = detector.getText(area);
+        const response = await chrome.runtime.sendMessage({
+          action: 'words:findInText',
+          payload: { text }
+        });
+        const wordsOnPage = response.success ? response.data : [];
+
+        if (wordsOnPage.length > 0) {
+          await chrome.runtime.sendMessage({
+            action: 'repetition:processSession',
+            payload: { wordsOnPage, clickedWords: Array.from(clickedWords) }
+          });
+        }
+
+        wordClicker.disable();
+        wordClicker.clearClickedWords();
+      });
+
+      console.log('[Bobby] Learning button attached');
+    } else {
+      // No learning button - enable word clicker directly
+      wordClicker.enable(areas);
+      console.log('[Bobby] Word clicker enabled (no learning button)');
+    }
+
+    // Handle word clicks - add to learning
     wordClicker.onClick(async (word, element) => {
       console.log(`[Bobby] Word clicked: "${word}"`);
 
-      // Add word to learning via background
       try {
         const response = await chrome.runtime.sendMessage({
           action: 'words:add',
@@ -69,11 +131,6 @@
         console.error('[Bobby] Failed to add word:', err);
       }
     });
-
-    // Expose for other modules
-    window.__bobby = { detector, wordClicker };
-
-    console.log('[Bobby] Word clicker enabled');
   }
 
   init();

@@ -4,51 +4,55 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bobby - Settings</title>
-  <link rel="stylesheet" href="settings.css">
+  <link rel="stylesheet" href="../../styles/tailwind.css">
 </head>
-<body>
-  <div class="container">
-    <h1>Settings</h1>
+<body class="min-h-screen bg-gray-100 py-10 px-5">
+  <div class="bg-white p-8 rounded-xl shadow-md w-full max-w-lg mx-auto">
+    <h1 class="text-2xl font-bold text-blue-600 mb-6">Settings</h1>
 
     <form id="settings-form">
-      <section class="section">
-        <h2>Languages</h2>
+      <section class="mb-8 pb-6 border-b border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-700 mb-4">Languages</h2>
 
-        <div class="form-group">
-          <label for="target-language">Learning</label>
-          <select id="target-language" required>
+        <div class="mb-4">
+          <label for="target-language" class="block font-medium text-gray-700 mb-1.5 text-sm">Learning</label>
+          <select id="target-language" required
+            class="w-full p-2.5 border-2 border-gray-200 rounded-md focus:outline-none focus:border-blue-600 transition-colors">
             <option value="">Select language...</option>
           </select>
         </div>
 
-        <div class="form-group">
-          <label for="native-language">Native</label>
-          <select id="native-language" required>
+        <div class="mb-4">
+          <label for="native-language" class="block font-medium text-gray-700 mb-1.5 text-sm">Native</label>
+          <select id="native-language" required
+            class="w-full p-2.5 border-2 border-gray-200 rounded-md focus:outline-none focus:border-blue-600 transition-colors">
             <option value="">Select language...</option>
           </select>
         </div>
       </section>
 
-      <section class="section">
-        <h2>API</h2>
+      <section class="mb-8 pb-6 border-b border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-700 mb-4">API</h2>
 
-        <div class="form-group">
-          <label for="api-key">ChatGPT API Key</label>
-          <input type="password" id="api-key" placeholder="sk-...">
-          <small>Leave empty to keep current key</small>
+        <div class="mb-4">
+          <label for="api-key" class="block font-medium text-gray-700 mb-1.5 text-sm">ChatGPT API Key</label>
+          <input type="password" id="api-key" placeholder="sk-..."
+            class="w-full p-2.5 border-2 border-gray-200 rounded-md focus:outline-none focus:border-blue-600 transition-colors">
+          <p class="mt-1 text-xs text-gray-400">Leave empty to keep current key</p>
         </div>
       </section>
 
-      <section class="section">
-        <h2>Allowed Sites</h2>
-        <ul id="sites-list" class="sites-list">
-          <li class="empty-state">No sites added yet</li>
+      <section class="mb-8">
+        <h2 class="text-lg font-semibold text-gray-700 mb-4">Allowed Sites</h2>
+        <ul id="sites-list">
+          <li class="text-gray-400 italic text-center py-3 bg-gray-50 rounded-md">No sites added yet</li>
         </ul>
       </section>
 
-      <div class="actions">
-        <button type="submit" class="btn btn-primary">Save Changes</button>
-      </div>
+      <button type="submit"
+        class="py-3 px-6 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md transition-colors">
+        Save Changes
+      </button>
     </form>
   </div>
 

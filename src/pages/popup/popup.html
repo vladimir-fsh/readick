@@ -4,34 +4,38 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bobby</title>
-  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="../../styles/tailwind.css">
 </head>
 <body>
-  <div class="popup-container">
-    <h1 class="title">Bobby</h1>
+  <div class="w-72 p-4">
+    <h1 class="text-xl font-semibold text-blue-600 mb-4">Bobby</h1>
 
-    <div id="not-configured" class="section hidden">
-      <p>Please complete onboarding first</p>
-      <button id="btn-onboarding" class="btn btn-primary">Setup Bobby</button>
+    <div id="not-configured" class="hidden mb-4">
+      <p class="text-gray-600 mb-3">Please complete onboarding first</p>
+      <button id="btn-onboarding" class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md transition-colors">
+        Setup Bobby
+      </button>
     </div>
 
-    <div id="site-control" class="section hidden">
-      <p id="current-site"></p>
-      <button id="btn-toggle-site" class="btn"></button>
+    <div id="site-control" class="hidden mb-4">
+      <p id="current-site" class="text-sm text-gray-500 mb-2 break-all"></p>
+      <button id="btn-toggle-site" class="w-full py-2.5 px-4 font-medium rounded-md transition-colors"></button>
     </div>
 
-    <div id="stats" class="section hidden">
-      <div class="stat">
-        <span class="stat-value" id="words-learning">0</span>
-        <span class="stat-label">Learning</span>
+    <div id="stats" class="hidden flex gap-4 mb-4">
+      <div class="flex-1 text-center p-3 bg-gray-100 rounded-lg">
+        <span id="words-learning" class="block text-2xl font-semibold text-blue-600">0</span>
+        <span class="text-xs text-gray-500">Learning</span>
       </div>
-      <div class="stat">
-        <span class="stat-value" id="words-learned">0</span>
-        <span class="stat-label">Learned</span>
+      <div class="flex-1 text-center p-3 bg-gray-100 rounded-lg">
+        <span id="words-learned" class="block text-2xl font-semibold text-blue-600">0</span>
+        <span class="text-xs text-gray-500">Learned</span>
       </div>
     </div>
 
-    <button id="btn-settings" class="btn btn-link">Settings</button>
+    <button id="btn-settings" class="w-full py-2 text-gray-500 hover:text-gray-700 text-sm transition-colors">
+      Settings
+    </button>
   </div>
 
   <script src="popup.js"></script>

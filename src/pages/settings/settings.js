@@ -52,7 +52,7 @@ import { TARGET_LANGUAGES, NATIVE_LANGUAGES } from '../../constants/languages.js
 
     if (sites.length === 0) {
       const li = document.createElement('li');
-      li.className = 'empty-state';
+      li.className = 'text-gray-400 italic text-center py-3 bg-gray-50 rounded-md';
       li.textContent = 'No sites added yet';
       elements.sitesList.appendChild(li);
       return;
@@ -60,12 +60,14 @@ import { TARGET_LANGUAGES, NATIVE_LANGUAGES } from '../../constants/languages.js
 
     sites.forEach(site => {
       const li = document.createElement('li');
+      li.className = 'flex justify-between items-center p-3 bg-gray-50 rounded-md mb-2';
 
       const span = document.createElement('span');
+      span.className = 'text-sm';
       span.textContent = site;
 
       const btn = document.createElement('button');
-      btn.className = 'btn-remove';
+      btn.className = 'text-red-600 text-xs hover:underline';
       btn.textContent = 'Remove';
       btn.type = 'button';
       btn.addEventListener('click', () => removeSite(site));

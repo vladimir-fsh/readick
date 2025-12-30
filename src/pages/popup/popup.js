@@ -57,10 +57,10 @@
 
     if (allowed) {
       elements.btnToggleSite.textContent = 'Disable on this site';
-      elements.btnToggleSite.className = 'btn btn-block btn-danger';
+      elements.btnToggleSite.className = 'w-full py-2.5 px-4 bg-red-100 hover:bg-red-200 text-red-600 font-medium rounded-md transition-colors';
     } else {
       elements.btnToggleSite.textContent = 'Enable on this site';
-      elements.btnToggleSite.className = 'btn btn-block btn-primary';
+      elements.btnToggleSite.className = 'w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md transition-colors';
     }
   }
 

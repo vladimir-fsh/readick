@@ -85,9 +85,18 @@
       elements.stats.classList.remove('hidden');
       await updateSiteButton();
 
-      // TODO: Load real stats from word store module
-      elements.wordsLearning.textContent = '0';
-      elements.wordsLearned.textContent = '0';
+      // Load real stats from word store
+      try {
+        const response = await chrome.runtime.sendMessage({ action: 'words:getStats', payload: {} });
+        if (response.success) {
+          elements.wordsLearning.textContent = response.data.learning;
+          elements.wordsLearned.textContent = response.data.learned;
+        }
+      } catch (e) {
+        console.error('[Bobby] Failed to load stats:', e);
+        elements.wordsLearning.textContent = '0';
+        elements.wordsLearned.textContent = '0';
+      }
     }
 
     elements.btnOnboarding.addEventListener('click', () => {

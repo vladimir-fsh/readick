@@ -12,6 +12,14 @@
  */
 
 import { wordStore } from '../modules/storage/index.js';
+import {
+  REPETITION_CONFIG,
+  processSession,
+  getWordsDueForReview,
+  getLearningStatus,
+  canAddPoints,
+  getTimeUntilReview
+} from '../modules/repetition/index.js';
 
 // ============================================================
 // MESSAGE ROUTER
@@ -173,6 +181,86 @@ registerHandler('words:getStats', () => {
  */
 registerHandler('words:getAll', () => {
   return wordStore.getAllWords();
+});
+
+// ============================================================
+// REPETITION HANDLERS
+// ============================================================
+
+/**
+ * repetition:getConfig - Get repetition configuration
+ * Payload: none
+ */
+registerHandler('repetition:getConfig', () => {
+  return REPETITION_CONFIG;
+});
+
+/**
+ * repetition:processSession - Process a learning session
+ * Payload: { clickedWords: string[] }
+ *
+ * Call after user finishes reading. Pass words they clicked (forgot).
+ * Returns updates for all words on page.
+ */
+registerHandler('repetition:processSession', async ({ wordsOnPage, clickedWords }) => {
+  // Get full word entries
+  const entries = wordsOnPage
+    .map(w => wordStore.getWord(w))
+    .filter(Boolean);
+
+  // Calculate updates
+  const updates = processSession(entries, clickedWords);
+
+  // Apply updates to word store
+  for (const update of updates) {
+    if (update.action === 'known' || update.action === 'forgotten') {
+      const entry = wordStore.getWord(update.word);
+      if (entry) {
+        entry.points = update.newPoints;
+        entry.interval = update.newInterval;
+        entry.lastUpdated = Date.now();
+      }
+    }
+  }
+
+  await wordStore.save();
+  return updates;
+});
+
+/**
+ * repetition:getDueWords - Get words due for review
+ * Payload: none
+ */
+registerHandler('repetition:getDueWords', () => {
+  const allWords = wordStore.getAllWords();
+  return getWordsDueForReview(allWords);
+});
+
+/**
+ * repetition:getLearningStatus - Get detailed learning status
+ * Payload: none
+ */
+registerHandler('repetition:getLearningStatus', () => {
+  const allWords = wordStore.getAllWords();
+  return getLearningStatus(allWords);
+});
+
+/**
+ * repetition:canReview - Check if a word can receive points
+ * Payload: { word: string }
+ */
+registerHandler('repetition:canReview', ({ word }) => {
+  const entry = wordStore.getWord(word);
+  if (!entry) return { canReview: false, reason: 'not_found' };
+
+  const can = canAddPoints(entry);
+  const timeLeft = getTimeUntilReview(entry);
+
+  return {
+    canReview: can,
+    timeLeftMs: timeLeft,
+    timeLeftHours: Math.ceil(timeLeft / (1000 * 60 * 60))
+  };
 });
 
 // ============================================================

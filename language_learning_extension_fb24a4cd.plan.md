@@ -7,10 +7,10 @@ todos:
     status: completed
   - id: storage-module
     content: Build Word Store API with Trie + Map structure for fast lookups (5k words)
-    status: pending
+    status: completed
   - id: repetition-module
     content: Implement spaced repetition engine with configurable intervals
-    status: pending
+    status: completed
   - id: onboarding-module
     content: Create onboarding page for language selection and ChatGPT API key input
     status: pending

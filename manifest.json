@@ -30,6 +30,7 @@
     {
       "resources": [
         "src/modules/detector/*.js",
+        "src/modules/word-clicker/*.js",
         "src/constants/*.js"
       ],
       "matches": ["<all_urls>"]

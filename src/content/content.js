@@ -25,8 +25,9 @@
 
     console.log('[Bobby] Site allowed, initializing...');
 
-    // Dynamic import for ES modules
+    // Dynamic import modules
     const { detector } = await import(chrome.runtime.getURL('src/modules/detector/index.js'));
+    const { wordClicker, injectStyles } = await import(chrome.runtime.getURL('src/modules/word-clicker/index.js'));
 
     // Load site-specific selector if configured
     const result = await chrome.storage.local.get('siteSelectors');
@@ -35,17 +36,44 @@
       detector.setSelector(selectors[hostname]);
     }
 
-    // Check for content areas
+    // Get content areas
     const areas = detector.getContentAreas();
-    console.log(`[Bobby] Found ${areas.length} content areas with selector: ${detector.getSelector()}`);
+    console.log(`[Bobby] Found ${areas.length} content areas`);
+
+    if (areas.length === 0) {
+      console.log('[Bobby] No content areas found, waiting for learning button');
+      // Expose for other modules
+      window.__bobby = { detector, wordClicker };
+      return;
+    }
+
+    // Inject styles and enable word clicking
+    injectStyles();
+    wordClicker.enable(areas);
+
+    // Handle word clicks
+    wordClicker.onClick(async (word, element) => {
+      console.log(`[Bobby] Word clicked: "${word}"`);
+
+      // Add word to learning via background
+      try {
+        const response = await chrome.runtime.sendMessage({
+          action: 'words:add',
+          payload: { word }
+        });
+
+        if (response.success) {
+          console.log(`[Bobby] Word added:`, response.data);
+        }
+      } catch (err) {
+        console.error('[Bobby] Failed to add word:', err);
+      }
+    });
 
     // Expose for other modules
-    window.__bobby = { detector };
+    window.__bobby = { detector, wordClicker };
 
-    // TODO: Initialize other modules
-    // - Learning button
-    // - Word clicker
-    // - Card popup
+    console.log('[Bobby] Word clicker enabled');
   }
 
   init();

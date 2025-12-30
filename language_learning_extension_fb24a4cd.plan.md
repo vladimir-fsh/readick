@@ -21,7 +21,7 @@ todos:
       - onboarding-module
   - id: detector-module
     content: Create content detector using hardcoded className
-    status: pending
+    status: completed
     dependencies:
       - site-permissions
   - id: learning-button

@@ -1,39 +1,51 @@
 /**
  * Bobby - Content Script
- * Entry point for content scripts, loads modules based on site permissions
+ *
+ * Entry point. Uses dynamic import() for ES modules.
  */
 
 (async function() {
   'use strict';
 
-  /**
-   * Check if current site is allowed
-   */
+  const hostname = window.location.hostname;
+
   async function isSiteAllowed() {
-    const hostname = window.location.hostname;
     const result = await chrome.storage.local.get('allowedSites');
     const allowedSites = result.allowedSites || [];
     return allowedSites.includes(hostname);
   }
 
-  /**
-   * Initialize content scripts for allowed sites
-   */
   async function init() {
     const allowed = await isSiteAllowed();
 
     if (!allowed) {
-      console.log('[Bobby] Site not allowed, skipping initialization');
+      console.log('[Bobby] Site not allowed, skipping');
       return;
     }
 
-    console.log('[Bobby] Site allowed, initializing modules...');
+    console.log('[Bobby] Site allowed, initializing...');
 
-    // Modules will be loaded here as we build them
-    // - Detector module
-    // - Learning button module
-    // - Word clicker module
-    // - Card module
+    // Dynamic import for ES modules
+    const { detector } = await import(chrome.runtime.getURL('src/modules/detector/index.js'));
+
+    // Load site-specific selector if configured
+    const result = await chrome.storage.local.get('siteSelectors');
+    const selectors = result.siteSelectors || {};
+    if (selectors[hostname]) {
+      detector.setSelector(selectors[hostname]);
+    }
+
+    // Check for content areas
+    const areas = detector.getContentAreas();
+    console.log(`[Bobby] Found ${areas.length} content areas with selector: ${detector.getSelector()}`);
+
+    // Expose for other modules
+    window.__bobby = { detector };
+
+    // TODO: Initialize other modules
+    // - Learning button
+    // - Word clicker
+    // - Card popup
   }
 
   init();

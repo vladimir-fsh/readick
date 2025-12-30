@@ -26,6 +26,16 @@
     }
   ],
 
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/modules/detector/*.js",
+        "src/constants/*.js"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ],
+
   "action": {
     "default_popup": "src/pages/popup/popup.html",
     "default_icon": {

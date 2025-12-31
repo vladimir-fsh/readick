@@ -14,7 +14,8 @@ import { TARGET_LANGUAGES, NATIVE_LANGUAGES } from '../../constants/languages.js
     nativeLanguage: document.getElementById('native-language'),
     apiKey: document.getElementById('api-key'),
     showLearningButton: document.getElementById('show-learning-button'),
-    sitesList: document.getElementById('sites-list')
+    sitesList: document.getElementById('sites-list'),
+    btnResetOnboarding: document.getElementById('btn-reset-onboarding')
   };
 
   function populateLanguages() {
@@ -109,7 +110,7 @@ import { TARGET_LANGUAGES, NATIVE_LANGUAGES } from '../../constants/languages.js
     };
 
     if (elements.apiKey.value.trim()) {
-      newConfig.apiKey = elements.apiKey.value.trim();
+      newConfig.chatgptApiKey = elements.apiKey.value.trim();
     }
 
     if (newConfig.targetLanguage === newConfig.nativeLanguage) {
@@ -121,10 +122,19 @@ import { TARGET_LANGUAGES, NATIVE_LANGUAGES } from '../../constants/languages.js
     alert('Settings saved!');
   }
 
+  async function resetOnboarding() {
+    if (!confirm('Reset onboarding? This will clear your config.')) return;
+
+    await chrome.storage.local.remove('config');
+    chrome.tabs.create({ url: chrome.runtime.getURL('src/pages/onboarding/onboarding.html') });
+    window.close();
+  }
+
   function init() {
     populateLanguages();
     loadConfig();
     elements.form.addEventListener('submit', handleSubmit);
+    elements.btnResetOnboarding.addEventListener('click', resetOnboarding);
   }
 
   init();

@@ -46,7 +46,8 @@ import { TARGET_LANGUAGES, NATIVE_LANGUAGES } from '../../constants/languages.js
     const config = {
       targetLanguage: elements.targetLanguage.value,
       nativeLanguage: elements.nativeLanguage.value,
-      apiKey: elements.apiKey.value,
+      chatgptApiKey: elements.apiKey.value,
+      onboardingCompleted: true,
       createdAt: Date.now()
     };
 

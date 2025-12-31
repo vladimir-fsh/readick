@@ -319,7 +319,41 @@ registerHandler('translation:hasApiKey', async () => {
 async function init() {
   await wordStore.load();
   await translator.loadApiKey();
+  await updateActionBehavior();
   console.log('[Bobby] Service worker initialized, words loaded:', wordStore.getStats());
 }
+
+// Check onboarding and set action behavior
+async function updateActionBehavior() {
+  const result = await chrome.storage.local.get('config');
+  const completed = result.config?.onboardingCompleted;
+
+  if (completed) {
+    // Show popup when clicking extension
+    chrome.action.setPopup({ popup: 'src/pages/popup/popup.html' });
+  } else {
+    // Disable popup, handle click manually
+    chrome.action.setPopup({ popup: '' });
+  }
+}
+
+// Handle extension icon click (only fires when popup is empty)
+chrome.action.onClicked.addListener(() => {
+  chrome.tabs.create({
+    url: chrome.runtime.getURL('src/pages/onboarding/onboarding.html')
+  });
+});
+
+// Update behavior on install
+chrome.runtime.onInstalled.addListener(async () => {
+  await updateActionBehavior();
+});
+
+// Update behavior when storage changes (e.g., after onboarding)
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes.config) {
+    updateActionBehavior();
+  }
+});
 
 init();

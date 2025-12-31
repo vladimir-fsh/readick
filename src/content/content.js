@@ -139,12 +139,18 @@
                 payload: { word }
               });
 
-              if (translationResponse.success && wordCard.isVisible()) {
-                // Update card with translation
-                wordCard.update(translationResponse.data);
+              if (wordCard.isVisible()) {
+                if (translationResponse.success) {
+                  wordCard.update(translationResponse.data);
+                } else {
+                  wordCard.update({ ...response.data, translation: `Error: ${translationResponse.error}` });
+                }
               }
             } catch (translationErr) {
               console.error('[Bobby] Translation failed:', translationErr);
+              if (wordCard.isVisible()) {
+                wordCard.update({ ...response.data, translation: 'Translation failed' });
+              }
             }
           }
         }

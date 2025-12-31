@@ -17,7 +17,6 @@ import { CARD_CONFIG } from '../../constants/card.js';
 class WordCard {
   constructor() {
     this.card = null;
-    this.overlay = null;
     this.currentWord = null;
   }
 
@@ -27,14 +26,14 @@ class WordCard {
    * @param {HTMLElement} target - Element that was clicked
    */
   show(wordData, target) {
-    this.hide(); // Hide any existing card
-
     this.currentWord = wordData;
 
-    // Create overlay
-    this.overlay = document.createElement('div');
-    this.overlay.className = CARD_CONFIG.OVERLAY_CLASS;
-    this.overlay.addEventListener('click', () => this.hide());
+    // If card exists, just update content and move
+    if (this.card) {
+      this.card.innerHTML = this._renderContent(wordData);
+      this._positionCard(target);
+      return;
+    }
 
     // Create card
     this.card = document.createElement('div');
@@ -42,16 +41,24 @@ class WordCard {
     this.card.innerHTML = this._renderContent(wordData);
 
     // Position card near target
-    document.body.appendChild(this.overlay);
     document.body.appendChild(this.card);
 
     this._positionCard(target);
 
     // Animate in
     requestAnimationFrame(() => {
-      this.overlay.classList.add('visible');
       this.card.classList.add('visible');
     });
+
+    // Close on click outside (but not on words)
+    this._clickOutsideHandler = (e) => {
+      if (this.card && !this.card.contains(e.target) && !e.target.classList.contains('bobby-word')) {
+        this.hide();
+      }
+    };
+    setTimeout(() => {
+      document.addEventListener('click', this._clickOutsideHandler);
+    }, 10);
 
     // Close on escape
     this._escHandler = (e) => {
@@ -66,19 +73,21 @@ class WordCard {
   hide() {
     if (this.card) {
       this.card.classList.remove('visible');
-      this.overlay.classList.remove('visible');
 
       setTimeout(() => {
         this.card?.remove();
-        this.overlay?.remove();
         this.card = null;
-        this.overlay = null;
       }, 200);
     }
 
     if (this._escHandler) {
       document.removeEventListener('keydown', this._escHandler);
       this._escHandler = null;
+    }
+
+    if (this._clickOutsideHandler) {
+      document.removeEventListener('click', this._clickOutsideHandler);
+      this._clickOutsideHandler = null;
     }
 
     this.currentWord = null;
@@ -113,16 +122,13 @@ class WordCard {
     const partOfSpeech = word.partOfSpeech || '';
     const hint = word.userHint || '';
 
+    const tags = [article, gender, partOfSpeech].filter(Boolean);
+
     return `
-      <div class="bobby-card-header">
-        <span class="bobby-card-word">${article ? article + ' ' : ''}${word.word}</span>
-        ${gender ? `<span class="bobby-card-gender">${gender}</span>` : ''}
-        ${partOfSpeech ? `<span class="bobby-card-pos">${partOfSpeech}</span>` : ''}
-      </div>
-
+      <div class="bobby-card-word">${word.word}</div>
       <div class="bobby-card-translation">${translation}</div>
-
       ${hint ? `<div class="bobby-card-hint">${hint}</div>` : ''}
+      ${tags.length ? `<div class="bobby-card-tags">${tags.map(t => `<span class="bobby-card-tag">${t}</span>`).join('')}</div>` : ''}
     `;
   }
 

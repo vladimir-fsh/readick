@@ -36,6 +36,7 @@
     const { detector } = await import(chrome.runtime.getURL('src/modules/detector/index.js'));
     const { wordClicker, injectStyles: injectClickerStyles } = await import(chrome.runtime.getURL('src/modules/word-clicker/index.js'));
     const { learningButton, injectStyles: injectButtonStyles } = await import(chrome.runtime.getURL('src/modules/learning-button/index.js'));
+    const { wordCard, injectStyles: injectCardStyles } = await import(chrome.runtime.getURL('src/modules/card/index.js'));
 
     // Load site-specific selector if configured
     const result = await chrome.storage.local.get('siteSelectors');
@@ -49,7 +50,7 @@
     console.log(`[Bobby] Found ${areas.length} content areas`);
 
     // Expose for other modules
-    window.__bobby = { detector, wordClicker, learningButton };
+    window.__bobby = { detector, wordClicker, learningButton, wordCard };
 
     if (areas.length === 0) {
       console.log('[Bobby] No content areas found');
@@ -58,6 +59,7 @@
 
     // Inject styles
     injectClickerStyles();
+    injectCardStyles();
 
     // Show learning button if enabled (default: true)
     if (config.showLearningButton !== false) {
@@ -114,7 +116,7 @@
       console.log('[Bobby] Word clicker enabled (no learning button)');
     }
 
-    // Handle word clicks - add to learning
+    // Handle word clicks - add to learning and show card
     wordClicker.onClick(async (word, element) => {
       console.log(`[Bobby] Word clicked: "${word}"`);
 
@@ -126,6 +128,8 @@
 
         if (response.success) {
           console.log(`[Bobby] Word added:`, response.data);
+          // Show card with word data
+          wordCard.show(response.data, element);
         }
       } catch (err) {
         console.error('[Bobby] Failed to add word:', err);

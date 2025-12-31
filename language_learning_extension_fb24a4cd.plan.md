@@ -26,7 +26,7 @@ todos:
       - site-permissions
   - id: learning-button
     content: Add floating button near detected divs showing unlearned word count
-    status: pending
+    status: completed
     dependencies:
       - detector-module
       - storage-module

@@ -69,6 +69,13 @@
           payload: { word }
         });
         console.log(`[Bobby] Word removed: "${word}"`);
+
+        // Remove highlight from word
+        document.querySelectorAll('.bobby-word-clicked').forEach(el => {
+          if (el.textContent.toLowerCase() === word.toLowerCase()) {
+            el.classList.remove('bobby-word-clicked');
+          }
+        });
       } catch (err) {
         console.error('[Bobby] Failed to remove word:', err);
       }

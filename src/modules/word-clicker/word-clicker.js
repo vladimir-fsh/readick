@@ -169,15 +169,23 @@ class WordClicker {
         if (/^\s+$/.test(part)) {
           // Whitespace - keep as text
           fragment.appendChild(document.createTextNode(part));
-        } else if (this._isWord(part)) {
-          // Word - wrap in span
-          const span = document.createElement('span');
-          span.className = CLICKER_CONFIG.WORD_CLASS;
-          span.textContent = part;
-          fragment.appendChild(span);
         } else {
-          // Punctuation or other - keep as text
-          fragment.appendChild(document.createTextNode(part));
+          // Split into words and non-words (handles "Sie,", "schützen.", etc.)
+          // Words can contain hyphens (e.g., "AD-Umgebung")
+          const tokens = part.split(/(\p{L}+(?:-\p{L}+)*)/u);
+          tokens.forEach(token => {
+            if (!token) return;
+            if (/^\p{L}+(?:-\p{L}+)*$/u.test(token)) {
+              // Word (may contain hyphens) - wrap in span
+              const span = document.createElement('span');
+              span.className = CLICKER_CONFIG.WORD_CLASS;
+              span.textContent = token;
+              fragment.appendChild(span);
+            } else {
+              // Non-word (punctuation, symbols) - keep as text
+              fragment.appendChild(document.createTextNode(token));
+            }
+          });
         }
       });
 

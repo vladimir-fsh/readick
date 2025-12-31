@@ -12,7 +12,7 @@ export const CARD_STYLES = `
     padding: 16px;
 
     background: white;
-    border-radius: 12px;
+    border-radius: 20px;
     border: 1px solid #e5e7eb;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 10px 20px -5px rgba(0, 0, 0, 0.15);
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;

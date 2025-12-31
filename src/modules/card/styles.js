@@ -27,11 +27,46 @@ export const CARD_STYLES = `
     transform: translateY(0);
   }
 
-  .bobby-card-word {
-    font-size: 14px;
-    font-weight: 600;
-    color: #6b7280;
-    margin-bottom: 4px;
+  .bobby-card-delete {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: none;
+    color: #9ca3af;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bobby-card-delete:hover {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+
+  .bobby-card-loading {
+    display: flex;
+    justify-content: center;
+    padding: 8px 0;
+  }
+
+  .bobby-card-spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #e5e7eb;
+    border-top-color: #3b82f6;
+    border-radius: 50%;
+    animation: bobby-spin 0.8s linear infinite;
+  }
+
+  @keyframes bobby-spin {
+    to { transform: rotate(360deg); }
   }
 
   .bobby-card-translation {

@@ -61,6 +61,19 @@
     injectClickerStyles();
     injectCardStyles();
 
+    // Handle word deletion from card
+    wordCard.onDelete(async (word) => {
+      try {
+        await chrome.runtime.sendMessage({
+          action: 'words:remove',
+          payload: { word }
+        });
+        console.log(`[Bobby] Word removed: "${word}"`);
+      } catch (err) {
+        console.error('[Bobby] Failed to remove word:', err);
+      }
+    });
+
     // Show learning button if enabled (default: true)
     if (config.showLearningButton !== false) {
       injectButtonStyles();

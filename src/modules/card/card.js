@@ -18,6 +18,7 @@ class WordCard {
   constructor() {
     this.card = null;
     this.currentWord = null;
+    this.deleteCallbacks = [];
   }
 
   /**
@@ -31,6 +32,7 @@ class WordCard {
     // If card exists, just update content and move
     if (this.card) {
       this.card.innerHTML = this._renderContent(wordData);
+      this._bindDeleteButton();
       this._positionCard(target);
       return;
     }
@@ -44,6 +46,7 @@ class WordCard {
     document.body.appendChild(this.card);
 
     this._positionCard(target);
+    this._bindDeleteButton();
 
     // Animate in
     requestAnimationFrame(() => {
@@ -109,6 +112,32 @@ class WordCard {
 
     this.currentWord = wordData;
     this.card.innerHTML = this._renderContent(wordData);
+    this._bindDeleteButton();
+  }
+
+  /**
+   * Register delete callback
+   * @param {Function} callback - (word: string) => void
+   */
+  onDelete(callback) {
+    this.deleteCallbacks.push(callback);
+  }
+
+  /**
+   * Bind delete button click handler
+   * @private
+   */
+  _bindDeleteButton() {
+    const btn = this.card.querySelector('.bobby-card-delete');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        const word = this.currentWord?.word;
+        if (word) {
+          this.deleteCallbacks.forEach(cb => cb(word));
+        }
+        this.hide();
+      });
+    }
   }
 
   /**
@@ -116,7 +145,7 @@ class WordCard {
    * @private
    */
   _renderContent(word) {
-    const translation = word.translation || 'Loading...';
+    const translation = word.translation;
     const gender = word.gender ? this._formatGender(word.gender) : '';
     const article = word.article || '';
     const partOfSpeech = word.partOfSpeech || '';
@@ -125,8 +154,13 @@ class WordCard {
     const tags = [article, gender, partOfSpeech].filter(Boolean);
 
     return `
-      <div class="bobby-card-word">${word.word}</div>
-      <div class="bobby-card-translation">${translation}</div>
+      <button class="bobby-card-delete" title="Remove from learning">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+      </button>
+      <div class="bobby-card-translation">${translation || '<div class="bobby-card-loading"><span class="bobby-card-spinner"></span></div>'}</div>
       ${hint ? `<div class="bobby-card-hint">${hint}</div>` : ''}
       ${tags.length ? `<div class="bobby-card-tags">${tags.map(t => `<span class="bobby-card-tag">${t}</span>`).join('')}</div>` : ''}
     `;

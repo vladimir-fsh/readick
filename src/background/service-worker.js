@@ -20,6 +20,7 @@ import {
   canAddPoints,
   getTimeUntilReview
 } from '../modules/repetition/index.js';
+import { translator } from '../modules/translation/index.js';
 
 // ============================================================
 // MESSAGE ROUTER
@@ -264,11 +265,60 @@ registerHandler('repetition:canReview', ({ word }) => {
 });
 
 // ============================================================
+// TRANSLATION HANDLERS
+// ============================================================
+
+/**
+ * translation:translate - Translate a word
+ * Payload: { word: string, fromLang: string, toLang: string, context?: string }
+ */
+registerHandler('translation:translate', async ({ word, fromLang, toLang, context }) => {
+  return translator.translate(word, fromLang, toLang, context);
+});
+
+/**
+ * translation:translateAndSave - Translate and update word in store
+ * Payload: { word: string, context?: string }
+ * Uses languages from config
+ */
+registerHandler('translation:translateAndSave', async ({ word, context }) => {
+  // Get language config
+  const result = await chrome.storage.local.get('config');
+  const config = result.config || {};
+  const fromLang = config.targetLanguage || 'de';
+  const toLang = config.nativeLanguage || 'ru';
+
+  // Translate
+  const translation = await translator.translate(word, fromLang, toLang, context);
+
+  // Update word in store
+  const entry = wordStore.updateTranslation(word, {
+    translation: translation.translation,
+    gender: translation.gender,
+    article: translation.article,
+    partOfSpeech: translation.partOfSpeech
+  });
+
+  await wordStore.save();
+  return entry;
+});
+
+/**
+ * translation:hasApiKey - Check if API key is configured
+ * Payload: none
+ */
+registerHandler('translation:hasApiKey', async () => {
+  await translator.loadApiKey();
+  return translator.hasApiKey();
+});
+
+// ============================================================
 // INITIALIZATION
 // ============================================================
 
 async function init() {
   await wordStore.load();
+  await translator.loadApiKey();
   console.log('[Bobby] Service worker initialized, words loaded:', wordStore.getStats());
 }
 

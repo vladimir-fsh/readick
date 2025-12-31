@@ -92,6 +92,17 @@ class WordCard {
   }
 
   /**
+   * Update card with new word data (e.g., after translation)
+   * @param {Object} wordData - Updated word entry
+   */
+  update(wordData) {
+    if (!this.card) return;
+
+    this.currentWord = wordData;
+    this.card.innerHTML = this._renderContent(wordData);
+  }
+
+  /**
    * Render card content
    * @private
    */

@@ -128,8 +128,25 @@
 
         if (response.success) {
           console.log(`[Bobby] Word added:`, response.data);
-          // Show card with word data
+          // Show card with word data (translation shows "Loading...")
           wordCard.show(response.data, element);
+
+          // Request translation if not already translated
+          if (!response.data.translation) {
+            try {
+              const translationResponse = await chrome.runtime.sendMessage({
+                action: 'translation:translateAndSave',
+                payload: { word }
+              });
+
+              if (translationResponse.success && wordCard.isVisible()) {
+                // Update card with translation
+                wordCard.update(translationResponse.data);
+              }
+            } catch (translationErr) {
+              console.error('[Bobby] Translation failed:', translationErr);
+            }
+          }
         }
       } catch (err) {
         console.error('[Bobby] Failed to add word:', err);
